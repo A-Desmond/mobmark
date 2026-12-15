@@ -19,7 +19,8 @@ if (offline) {
 }
 const app = mkdtempSync(join(tmpdir(), 'mobmark-compat-'));
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const run = (file, args, cwd = app) => execFileSync(file, args, { cwd, stdio: 'inherit' });
+const run = (file, args, cwd = app, stdout = 'inherit') =>
+  execFileSync(file, args, { cwd, stdio: ['inherit', stdout, 'inherit'] });
 function expoRelease() {
   if (offline) {
     const dir = resolve('apps/example/node_modules/expo');
@@ -35,7 +36,7 @@ function expoRelease() {
     };
   }
   const [expo] = JSON.parse(
-    execFileSync('npm', ['pack', `expo@~${major}.0.0`, '--json'], {
+    execFileSync('npm', ['pack', `expo@${major}`, '--json'], {
       cwd: app,
       encoding: 'utf8',
     }),
@@ -72,6 +73,19 @@ try {
       ? json(resolve('apps/example/node_modules', name, 'package.json')).version
       : bundled[name];
   }
+  const devDependencies = {
+    '@types/react': '^19.1.0',
+    typescript: '~5.9.3',
+    '@babel/core': '^7.26.0',
+  };
+  if (offline) {
+    // pnpm resolves worklets' open peer to the newest Metro config, which React Native's CLI
+    // plugin rejects. Pin the version the example uses, as npm's peer resolution does online.
+    const metroConfig = '@react-native/metro-config';
+    devDependencies[metroConfig] = json(
+      resolve('apps/example/node_modules', metroConfig, 'package.json'),
+    ).version;
+  }
   writeFileSync(
     join(app, 'package.json'),
     JSON.stringify({
@@ -80,11 +94,7 @@ try {
       version: '1.0.0',
       main: 'index.tsx',
       dependencies: deps,
-      devDependencies: {
-        '@types/react': '^19.1.0',
-        typescript: '~5.9.3',
-        '@babel/core': '^7.26.0',
-      },
+      devDependencies,
     }),
   );
   writeFileSync(
@@ -117,7 +127,13 @@ try {
   if (offline) {
     run('pnpm', ['install', '--offline', '--strict-peer-dependencies']);
   } else {
-    run('npm', ['install', '--no-audit', '--no-fund', '--strict-peer-deps']);
+    // Strict mode rejects trees that would be valid: while resolving the SDK's peers, it weighs
+    // the newest Reanimated even though the app pins Expo's version. Install as users do, then
+    // fail on any invalid or missing dependency in the result.
+    run('npm', ['install', '--no-audit', '--no-fund']);
+    // Start from a current Expo app: apply the versions Expo's online check expects.
+    run('node_modules/.bin/expo', ['install', '--fix']);
+    run('npm', ['ls', '--all'], app, 'ignore');
   }
   for (const name of packages) {
     const dir = realpathSync(join(app, 'node_modules/@mobmark', name));
