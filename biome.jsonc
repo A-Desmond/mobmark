@@ -1,0 +1,64 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
+  "files": {
+    "includes": [
+      "!!**/node_modules",
+      "!!**/dist",
+      "!!**/dist-*",
+      "!!**/.expo",
+      "!!**/.mobmark",
+      "!!**/.mobnotation",
+      "!!**/coverage",
+      "!!apps/example/ios",
+      "!!apps/example/android",
+      "!!pnpm-lock.yaml"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "globals": ["__DEV__"],
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all",
+      "attributePosition": "auto"
+    }
+  },
+  // Preserve existing API types, Expo route names and explicit async void calls.
+  // Avoid changing runtime names or rewriting control flow during a tooling migration.
+  "linter": {
+    "rules": {
+      "style": {
+        "useConsistentTypeDefinitions": "off",
+        "useFilenamingConvention": "off",
+        "noNestedTernary": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "useTemplate": "error",
+        "noParameterProperties": "off",
+        "useDefaultParameterLast": "off",
+        "useDefaultSwitchClause": "error",
+        "useConsistentObjectDefinitions": "off"
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "warn",
+        "noVoid": "warn",
+        "noForEach": "error"
+      },
+      "performance": {
+        "useTopLevelRegex": "off",
+        "noNamespaceImport": "off",
+        "noDelete": "off",
+        "noBarrelFile": "off"
+      },
+      "suspicious": {
+        "useAwait": "off",
+        "noAssignInExpressions": "error"
+      }
+    }
+  }
+}

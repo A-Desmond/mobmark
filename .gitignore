@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ios/
+dist-android/
+dist-dev-ios/
+.expo/
+coverage/
+.mobmark/
+.mobnotation/

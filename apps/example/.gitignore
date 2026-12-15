@@ -1,0 +1,15 @@
+# Dependencies and Expo output
+/node_modules/
+/.expo/
+/dist/
+/web-build/
+
+# Local MobMark data
+/.mobmark/
+/.mobnotation/
+
+# Machine-specific files
+.DS_Store
+*.log
+.env.local
+.env.*.local

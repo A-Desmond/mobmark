@@ -1,0 +1,41 @@
+{
+  "name": "@mobmark/mcp",
+  "version": "0.0.1",
+  "description": "Local MCP server for MobMark mobile annotations",
+  "license": "MIT",
+  "author": {
+    "name": "Desmond",
+    "url": "https://github.com/A-Desmond"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A-Desmond/mobmark.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/A-Desmond/mobmark#readme",
+  "bugs": {
+    "url": "https://github.com/A-Desmond/mobmark/issues"
+  },
+  "type": "module",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "mobmark": "./src/cli.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "server": "node src/cli.mjs server",
+    "http": "node src/cli.mjs http",
+    "mcp": "node src/cli.mjs mcp",
+    "doctor": "node src/cli.mjs doctor",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

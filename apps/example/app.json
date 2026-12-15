@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "MobMark Example",
+    "slug": "mobmark-example",
+    "scheme": "mobmark-example",
+    "plugins": ["expo-router"],
+    "version": "0.0.1",
+    "orientation": "default",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.desmondadjo.mobmarkexample"
+    },
+    "android": {
+      "edgeToEdgeEnabled": true,
+      "package": "com.desmondadjo.mobmarkexample"
+    }
+  }
+}

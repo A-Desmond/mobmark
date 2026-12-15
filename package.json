@@ -1,0 +1,36 @@
+{
+  "name": "mobmark-workspace",
+  "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "Desmond",
+    "url": "https://github.com/A-Desmond"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A-Desmond/mobmark.git"
+  },
+  "homepage": "https://github.com/A-Desmond/mobmark#readme",
+  "bugs": {
+    "url": "https://github.com/A-Desmond/mobmark/issues"
+  },
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "typecheck": "pnpm --filter @mobmark/sdk build && pnpm --filter @mobmark/sdk exec tsc --noEmit --noUnusedLocals --noUnusedParameters && tsc --noEmit -p apps/example/tsconfig.json && tsc -p tsconfig.node.json",
+    "test:ci": "pnpm --filter @mobmark/sdk test:ci && pnpm --filter @mobmark/mcp test && pnpm --filter @mobmark/cli test && node --test scripts/roundtrip.test.mjs",
+    "build": "pnpm --filter @mobmark/sdk build",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "changeset": "npx --yes --package=@changesets/cli@2 changeset",
+    "version-packages": "npx --yes --package=@changesets/cli@2 changeset version",
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.8",
+    "@types/node": "26.6.11",
+    "typescript": "^5.9.3",
+    "ultracite": "7.3.2"
+  }
+}

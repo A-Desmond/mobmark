@@ -1,0 +1,30 @@
+name: Publish a MobMark package
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        options: [sdk, mcp, cli]
+        required: true
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  publish:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@12.10.1
+      - run: pnpm install --frozen-lockfile
+      - run: npm publish --access public --provenance
+        working-directory: packages/${{ inputs.package }}
