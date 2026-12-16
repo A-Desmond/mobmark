@@ -2,6 +2,14 @@
 
 Install MobMark from the directory containing your Expo app’s `package.json`. The app must already have Expo installed.
 
+## MobMark packages
+
+| Package | What it does | Do you need it? |
+| --- | --- | --- |
+| [@mobmark/sdk](https://www.npmjs.com/package/@mobmark/sdk) | Annotation UI inside your Expo or React Native app | Yes |
+| [@mobmark/mcp](https://www.npmjs.com/package/@mobmark/mcp) | Delivers annotations from the app to your coding agent | Optional |
+| **@mobmark/cli** (this package) | One-command installer for the SDK and its dependencies | Optional |
+
 ```bash
 npx @mobmark/cli init
 npx @mobmark/cli init --with-mcp
@@ -21,17 +29,22 @@ After Expo verifies the installation, the installer adds `/.mobmark/` to the app
 
 Existing dependency ranges stay in place. If Expo reports a mismatch, review the reported package versions and rerun `npx expo install --check` after adjusting them. Rebuild custom development clients when adding native packages.
 
-Wrap your navigator with the development provider.
+## What's next
 
-```tsx
-import { MobmarkProvider } from '@mobmark/sdk/auto';
+The installer leaves your application source and coding agent configuration to you.
 
-<MobmarkProvider>
-  <NavigationRoot />
-</MobmarkProvider>
-```
+1. **Add the provider** above your navigator. See [@mobmark/sdk](https://www.npmjs.com/package/@mobmark/sdk#add-the-development-provider) for Expo Router and other setups.
 
-The installer leaves application source and coding agent configuration to you. Configure the optional `@mobmark/mcp` server in your agent to deliver feedback from the phone.
+   ```tsx
+   import { MobmarkProvider } from '@mobmark/sdk/auto';
+
+   <MobmarkProvider>
+     <NavigationRoot />
+   </MobmarkProvider>
+   ```
+
+2. **Use it on its own:** annotate, tap **Copy all**, and paste into any agent.
+3. **Or connect an agent:** set up [@mobmark/mcp](https://www.npmjs.com/package/@mobmark/mcp) to send annotations directly.
 
 ## License
 

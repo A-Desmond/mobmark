@@ -1,6 +1,14 @@
 # MobMark SDK
 
-Give a coding agent feedback from the screen you are looking at. MobMark adds a floating annotation control to your Expo or React Native app while it runs in development. Select a component or draw an area, describe the change, and send the annotation to an agent through the local MobMark MCP server.
+Give a coding agent feedback from the screen you are looking at. MobMark adds a floating annotation control to your Expo or React Native app while it runs in development. Select a component or draw an area, describe the change, and send the annotation to an agent by copying it as Markdown or through the optional MobMark MCP server.
+
+## MobMark packages
+
+| Package | What it does | Do you need it? |
+| --- | --- | --- |
+| **@mobmark/sdk** (this package) | Annotation UI inside your Expo or React Native app | Yes |
+| [@mobmark/mcp](https://www.npmjs.com/package/@mobmark/mcp) | Delivers annotations from the app to your coding agent | Optional |
+| [@mobmark/cli](https://www.npmjs.com/package/@mobmark/cli) | One-command installer for the SDK and its dependencies | Optional |
 
 ## How it works
 
@@ -178,36 +186,15 @@ In production, both layers render their children in a full-size container. Pass 
 | `inspector` | Optional custom component inspector |
 | `persistence` | Optional adapter for saved feedback and screenshots |
 
-## Connect a coding agent
+## Send feedback to your agent
 
-The SDK runs in the mobile app. The separate `@mobmark/mcp` package runs on the developer's computer and stores feedback outside the app repository in the user's application data directory. It requires Node.js 22.13 or newer.
+**Without MCP.** Open **View all**, tap **Copy all**, and paste the Markdown into any coding agent. Nothing else to install. Copied Markdown includes the request and source details, but never a phone-local screenshot path or image bytes.
 
-Configure your MCP client to start the server for the app project:
+**With MCP (optional).** Your agent reads annotations directly, opens screenshots when it needs them, and replies on your phone.
 
-```json
-{
-  "mcpServers": {
-    "mobmark": {
-      "command": "npx",
-      "args": ["-y", "@mobmark/mcp", "server", "--project", "/absolute/path/to/your/app"]
-    }
-  }
-}
-```
-
-Restart the coding agent or reload its MCP servers. The command starts both the agent's MCP connection and a phone-facing HTTP server. You do not need to start a second server for the phone.
-
-To see the phone-facing URL, run this from your project root:
-
-```bash
-npx -y @mobmark/mcp doctor
-```
-
-Add `--project /absolute/path/to/your/app` only when running `doctor` from another directory, and use the same path as the agent's server command. If you pass `--data-dir` to the server, pass the same value to `doctor`. `doctor` checks the server; it does not start it.
-
-In a local Expo development session, MobMark tries to discover that address from Metro and fill it in under **Settings → MCP**. Tap **Connect**, or enter the URL manually. MobMark creates a device key automatically and binds it to the session. Anyone who can reach the receiver can start a new session. Use a trusted network because HTTP carries the key and feedback in clear text.
-
-Copying annotations sends them to MCP when connected. Ask the agent to use `mobmark_get_pending` to read them and `mobmark_get_screenshot` when it needs image bytes. Agent replies and status changes appear in **View all** on the device. Copied Markdown contains text and source metadata, but never a phone-local screenshot path or image bytes.
+1. Add the MobMark server to your agent. See [@mobmark/mcp setup](https://www.npmjs.com/package/@mobmark/mcp).
+2. In the app, open **MobMark → Settings → MCP** and tap **Connect**. The phone and computer must be on the same trusted network.
+3. Ask your agent: "Check pending MobMark annotations."
 
 ## API summary
 
@@ -225,7 +212,7 @@ Copying annotations sends them to MCP when connected. Ask the agent to use `mobm
 | A tap reports “Selection unavailable” | The private React Native inspector may not be available in this runtime. Check your Expo and React Native versions, or supply a custom `inspector`. |
 | Source says “Source unavailable” | Keep Metro running and use a development bundle with source maps. Some components do not yield a project call site. |
 | Modal or native sheet cannot be selected | Mount the matching annotation layer inside that surface. |
-| MCP does not connect | Run `doctor`, verify the computer's LAN address from the phone, and check that the agent loaded the server for the same project. |
+| MCP does not connect | Run `npx -y @mobmark/mcp doctor` and enter the URL it prints. Check that the phone can reach the computer's network address and that the agent loaded the server for the same project. See [@mobmark/mcp](https://www.npmjs.com/package/@mobmark/mcp). |
 
 ## License
 

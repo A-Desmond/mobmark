@@ -2,6 +2,14 @@
 
 MobMark MCP connects UI feedback from an Expo or React Native app to a coding agent. It receives annotations over HTTP, stores them in a per-project folder in the user's application data directory, and exposes tools to the agent through MCP over stdio.
 
+## MobMark packages
+
+| Package | What it does | Do you need it? |
+| --- | --- | --- |
+| [@mobmark/sdk](https://www.npmjs.com/package/@mobmark/sdk) | Annotation UI inside your Expo or React Native app | Yes |
+| **@mobmark/mcp** (this package) | Delivers annotations from the app to your coding agent | Optional |
+| [@mobmark/cli](https://www.npmjs.com/package/@mobmark/cli) | One-command installer for the SDK and its dependencies | Optional |
+
 ```text
 ┌───────────────────────┐              ┌───────────────────────┐
 │ Mobile app            │              │ Coding agent          │
@@ -18,7 +26,13 @@ MobMark MCP connects UI feedback from an Expo or React Native app to a coding ag
 └───────────────────────┘
 ```
 
-**Requirements:** Node.js 22.13 or newer and an app with `@mobmark/sdk`. The phone and development computer must be on the same trusted network.
+**Requires the MobMark SDK in your app.** This server receives annotations sent by [@mobmark/sdk](https://www.npmjs.com/package/@mobmark/sdk). Install it first:
+
+```bash
+npx @mobmark/cli init --with-mcp
+```
+
+**Requirements:** Node.js 22.13 or newer. The phone and computer must be on the same trusted network.
 
 ## Quick start
 

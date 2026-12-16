@@ -1,5 +1,11 @@
 # @mobmark/sdk
 
+## 0.1.1
+
+### Patch Changes
+
+- Each package page now lists all three MobMark packages and links to the others. The SDK guide explains how to use MobMark without MCP by copying annotations as Markdown, the MCP guide states that it needs the SDK in your app, and the installer guide lists what to do after `init`.
+
 ## 0.1.0
 
 ### Minor Changes
