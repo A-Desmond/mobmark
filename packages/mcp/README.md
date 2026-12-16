@@ -69,7 +69,7 @@ npx -y @mobmark/mcp doctor
 
 If you run `doctor` from another directory, pass the same `--project` path used by the MCP client. `doctor` checks the receiver; it does not start it.
 
-Open **MobMark → Settings → MCP** in the app and tap **Connect**. In an Expo development session, MobMark can discover the URL from Metro. If discovery is unavailable, enter the URL printed by `doctor`.
+In an Expo development session, MobMark finds the server on the computer running Metro and connects by itself. If discovery is unavailable, open **MobMark → Settings → MCP**, enter the URL printed by `doctor`, and tap **Connect**. The app remembers the connection and reconnects after a reload. After you tap **Disconnect**, it waits for you to connect again.
 
 ### 3. Verify the connection
 

@@ -123,7 +123,7 @@ Restart the agent or reload its MCP servers. From the app's project root, check 
 npx -y @mobmark/mcp doctor
 ```
 
-Open **MobMark → Settings → MCP** in the app and tap **Connect**. In an Expo development session, MobMark can discover the URL from Metro; the address from `doctor` can also be entered manually. The phone and computer must be on the same trusted network. `doctor` checks the running server; it does not start one.
+In an Expo development session, MobMark finds the server through Metro and connects by itself, and it reconnects after a reload. Otherwise, open **MobMark → Settings → MCP**, enter the address from `doctor`, and tap **Connect**. The phone and computer must be on the same trusted network. `doctor` checks the running server; it does not start one.
 
 After **Copy all** sends feedback, ask your agent: “Check pending MobMark annotations and work on them.” Connecting MCP alone does not start a coding task. The [MCP guide](packages/mcp/README.md#agent-workflow) describes how agents read, acknowledge, reply to, and resolve requests.
 

@@ -133,7 +133,7 @@ Start the app with its usual development command. Tap the floating MobMark contr
 
 If restoration fails, MobMark pauses local writes until reload to preserve existing data. Treat the saved session as private because it contains the device key.
 
-Without a persistence adapter, annotations live in memory and reset when the app reloads. Pass `persistence` to retain annotations, settings, MCP connection details, and screenshot files. If your adapter is only needed for MobMark, load it in a development-only expression so it is excluded from the production bundle:
+Without a persistence adapter, annotations and settings live in memory and reset when the app reloads. MobMark still remembers its MCP connection in the app's cache folder, so it reconnects after a reload. Pass `persistence` to also retain annotations, settings, and screenshot files. If your adapter is only needed for MobMark, load it in a development-only expression so it is excluded from the production bundle:
 
 ```tsx
 import { MobmarkProvider } from '@mobmark/sdk/auto';
@@ -193,7 +193,7 @@ In production, both layers render their children in a full-size container. Pass 
 **With MCP (optional).** Your agent reads annotations directly, opens screenshots when it needs them, and replies on your phone.
 
 1. Add the MobMark server to your agent. See [@mobmark/mcp setup](https://www.npmjs.com/package/@mobmark/mcp).
-2. In the app, open **MobMark → Settings → MCP** and tap **Connect**. The phone and computer must be on the same trusted network.
+2. Open the app from Metro. MobMark finds the server on the computer running Metro and connects by itself. If it can't, open **MobMark → Settings → MCP**, enter the URL that `npx -y @mobmark/mcp doctor` prints, and tap **Connect**. The phone and computer must be on the same trusted network.
 3. Ask your agent: "Check pending MobMark annotations."
 
 ## API summary

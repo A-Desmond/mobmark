@@ -5,10 +5,11 @@ import type {
   RemoteAnnotation,
 } from '../types/mcp.js';
 
-function record(value: unknown): value is Record<string, unknown> {
+export function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
-const id = (value: unknown) => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
+export const id = (value: unknown) =>
+  typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
 const counter = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
 
 export function validRemote(value: unknown): value is RemoteAnnotation {
@@ -62,6 +63,7 @@ export async function restore(
     !Object.values(data.revisions).every(counter) ||
     !record(data.remote) ||
     !Object.values(data.remote).every(validRemote) ||
+    (data.autoConnect !== undefined && typeof data.autoConnect !== 'boolean') ||
     (data.connection &&
       (typeof data.connection.endpoint !== 'string' || !id(data.connection.projectId))) ||
     (data.deviceKeys !== undefined &&

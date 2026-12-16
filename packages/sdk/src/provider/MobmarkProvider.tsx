@@ -40,7 +40,9 @@ import { ExpandedToolbarMenu, useToolbarMotion } from '../components/Toolbar.js'
 import { toMarkdown } from '../export/markdown.js';
 import { useInspectionGestures } from '../hooks/useInspectionGestures.js';
 import { useDeliveryRetry, useForeground, useMcpEvents } from '../hooks/useMcpSync.js';
+import { useMetroDiscovery } from '../hooks/useMetroDiscovery.js';
 import { usePersistence } from '../hooks/usePersistence.js';
+import { useSavedConnection } from '../hooks/useSavedConnection.js';
 import { takeSnapshot, useScreenshotCrop } from '../hooks/useScreenshotCrop.js';
 import { inspectAreaPoints } from '../inspector/area-sampling.js';
 import {
@@ -62,8 +64,8 @@ import {
 import { deliverBatch, mergeConfirmation } from '../sync/delivery.js';
 import { connectMcp, McpClient, newDeviceKey, probeMcp } from '../sync/mcp-client.js';
 import { endpointFromMetroUrl } from '../sync/mcp-discovery.js';
-import { darkSurfaces } from '../theme/colors.js';
-import { primaryColor, styles } from '../theme/styles.js';
+import { darkSurfaces, floatingButtonColors } from '../theme/colors.js';
+import { styles } from '../theme/styles.js';
 import type { Annotation, ComponentInfo, Point } from '../types/core.js';
 import type { McpConnection, RemoteAnnotation } from '../types/mcp.js';
 import type { CopyStatus, Draft, MobmarkProviderProps, Snapshot } from '../types/provider.js';
@@ -198,6 +200,7 @@ function DevelopmentProvider({
   const [mcpCursor, setMcpCursor] = useState(0);
   const [mcpMessage, setMcpMessage] = useState('');
   const [connecting, setConnecting] = useState(false);
+  const [autoConnect, setAutoConnect] = useState(true);
   const [deviceKeys, setDeviceKeys] = useState<Readonly<Record<string, string>>>({});
   const deviceKey = connection ? deviceKeys[connection.projectId] : undefined;
   const sessionId = useRef(`session_${Date.now()}_${Math.random().toString(36).slice(2)}`);
@@ -227,6 +230,7 @@ function DevelopmentProvider({
 
   const insets = useSafeAreaInsets();
   const dark = useColorScheme() === 'dark';
+  const buttonColors = floatingButtonColors(dark);
   const background = dark ? darkSurfaces.background : '#fff';
   const foreground = dark ? '#fff' : '#171717';
   let toolbarAccessibilityLabel = 'Annotation toolbar';
@@ -321,11 +325,32 @@ function DevelopmentProvider({
       setMcpCursor(saved.cursor);
       setEndpointInput(saved.connection?.endpoint ?? '');
       setSettings(normalizeAnnotationSettings(saved.settings));
+      setAutoConnect(saved.autoConnect ?? true);
     },
     setMcpMessage,
   );
+  // Without a persistence adapter, the connection alone is remembered so a reload reconnects.
+  const connectionRestored = useSavedConnection(
+    persistence === undefined,
+    enabled,
+    (saved) => {
+      setDeviceKeys(saved.deviceKeys);
+      sessionId.current = saved.sessionId;
+      setConnection(saved.connection);
+      syncProjectId.current = saved.syncProjectId;
+      setEndpointInput(saved.connection?.endpoint ?? '');
+      setAutoConnect(saved.autoConnect);
+    },
+    {
+      autoConnect,
+      connection,
+      deviceKeys,
+      sessionId: sessionId.current,
+      syncProjectId: syncProjectId.current,
+    },
+  );
   const foregroundActive = useForeground();
-  const canSync = foregroundActive && enabled && hydrated && __DEV__;
+  const canSync = foregroundActive && enabled && hydrated && connectionRestored && __DEV__;
   const syncController = useRef<AbortController | null>(null);
   useEffect(() => {
     syncController.current = canSync ? new AbortController() : null;
@@ -337,32 +362,25 @@ function DevelopmentProvider({
       mcpEpoch.current += 1;
     };
   }, [canSync]);
-  useEffect(() => {
-    if (!canSync || connection || !settingsOpen || endpointEdited.current || endpointInput.trim()) {
-      return;
-    }
-    const candidate = endpointFromMetroUrl(metroScriptUrl());
-    if (!candidate) {
-      return;
-    }
-    const probe = new AbortController();
-    probeMcp(candidate, 2500, probe.signal)
-      .then((projectId) => {
-        if (
-          !(probe.signal.aborted || endpointEdited.current) &&
-          (!syncProjectId.current || syncProjectId.current === projectId)
-        ) {
-          setEndpointInput(candidate);
-          setMcpMessage('MobMark found. Tap Connect to use it.');
-        }
-      })
-      .catch(() => {
-        /* Best-effort background cleanup or discovery. */
-      });
-    return () => {
-      probe.abort();
-    };
-  }, [canSync, connection, settingsOpen, endpointInput]);
+  // Without a persistence adapter no local requests are kept, so following Metro to another
+  // project loses nothing; with one, its saved requests belong to the project they came from.
+  const canSwitchProject = !persistence;
+  useMetroDiscovery({
+    canSync,
+    connected: connection !== null,
+    autoConnect,
+    canSwitchProject,
+    candidate: endpointFromMetroUrl(metroScriptUrl()),
+    endpointEdited,
+    endpointInput,
+    settingsOpen,
+    syncProjectId,
+    connect: (endpoint) => connectTo(endpoint, true),
+    offer: (endpoint, message) => {
+      setEndpointInput(endpoint);
+      setMcpMessage(message);
+    },
+  });
 
   useEffect(() => {
     if (!write) {
@@ -380,6 +398,7 @@ function DevelopmentProvider({
       remote,
       cursor: mcpCursor,
       settings,
+      autoConnect,
     };
     write(snapshot).catch(() => setMcpMessage('Could not save MobMark data locally.'));
   }, [
@@ -393,6 +412,7 @@ function DevelopmentProvider({
     remote,
     mcpCursor,
     settings,
+    autoConnect,
   ]);
   useEffect(() => {
     if (!enabled) {
@@ -1135,43 +1155,97 @@ function DevelopmentProvider({
     );
   }
 
+  // Sync state belongs to one project; connecting to another starts it afresh.
+  function switchSyncProject(projectId: string): void {
+    if (syncProjectId.current && syncProjectId.current !== projectId) {
+      setRemote({});
+      setQueuedIds([]);
+      setPendingDeletes([]);
+      pendingDeletesRef.current = [];
+      setMcpCursor(0);
+    }
+    syncProjectId.current = projectId;
+  }
+
+  // A background attempt stays silent and retries; Settings offers the server it finds.
+  function reportConnectFailure(cause: unknown, quiet: boolean, signal: AbortSignal): void {
+    if (signal.aborted) {
+      setMcpMessage('');
+    } else if (!quiet) {
+      setMcpMessage(cause instanceof Error ? cause.message : 'Connection failed.');
+    }
+  }
+
+  // Prefer the address Metro points to now, and fall back to the saved one.
+  function reachConnection(
+    connection: McpConnection,
+    candidate: string | false | null,
+    signal: AbortSignal,
+  ): Promise<McpConnection> {
+    const verifySaved = () => connectMcp(connection.endpoint, connection.projectId, 2500, signal);
+    return candidate && candidate !== connection.endpoint
+      ? connectMcp(candidate, connection.projectId, 2500, signal).catch(verifySaved)
+      : verifySaved();
+  }
+
+  // A remembered connection may be for another checkout: follow Metro to the current one.
+  // Returns false when Metro serves the same project, so the saved connection is checked instead.
+  async function followMetroProject(
+    candidate: string | false | null,
+    projectId: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    if (!(canSwitchProject && candidate)) {
+      return false;
+    }
+    const found = await probeMcp(candidate, 2500, signal).catch(() => null);
+    if (!found || found === projectId) {
+      return false;
+    }
+    if (await connectTo(candidate, true)) {
+      return true;
+    }
+    throw new Error('MobMark server not ready');
+  }
+
   async function connectToMcp(): Promise<void> {
+    await connectTo(endpointInput, false);
+  }
+
+  /** Connects and returns whether it did. A quiet attempt runs in the background without messages. */
+  async function connectTo(endpoint: string, quiet: boolean): Promise<boolean> {
     const signal = syncController.current?.signal;
     if (connecting || !signal || signal.aborted) {
-      return;
+      return false;
     }
     setConnecting(true);
-    setMcpMessage('Connecting…');
+    if (!quiet) {
+      setMcpMessage('Connecting…');
+    }
     try {
-      const next = await connectMcp(endpointInput, undefined, 15_000, signal);
+      const next = await connectMcp(endpoint, undefined, 15_000, signal);
       const key = deviceKeys[next.projectId] ?? (await newDeviceKey(next, signal));
       await new McpClient(next, sessionId.current, key).verifySession(signal);
-      if (signal.aborted) {
-        return;
+      // The person may have started typing another address while this ran in the background.
+      if (signal.aborted || (quiet && endpointEdited.current)) {
+        return false;
       }
       mcpEpoch.current += 1;
       setDeviceKeys((keys) => ({
         ...keys,
         [next.projectId]: key,
       }));
-      if (syncProjectId.current && syncProjectId.current !== next.projectId) {
-        setRemote({});
-        setQueuedIds([]);
-        setPendingDeletes([]);
-        pendingDeletesRef.current = [];
-        setMcpCursor(0);
-      }
-      syncProjectId.current = next.projectId;
+      switchSyncProject(next.projectId);
       setConnection(next);
+      setEndpointInput(next.endpoint);
+      setAutoConnect(true);
       setMcpReachable(true);
       setEditingConnection(false);
       setMcpMessage('');
+      return true;
     } catch (cause) {
-      if (signal.aborted) {
-        setMcpMessage('');
-        return;
-      }
-      setMcpMessage(cause instanceof Error ? cause.message : 'Connection failed.');
+      reportConnectFailure(cause, quiet, signal);
+      return false;
     } finally {
       setConnecting(false);
     }
@@ -1184,6 +1258,7 @@ function DevelopmentProvider({
     }
     copyDelivery.current = {};
     setConnection(null);
+    setAutoConnect(false);
     setMcpReachable(false);
     setEditingConnection(false);
     setRemote({});
@@ -1251,11 +1326,10 @@ function DevelopmentProvider({
       }
       const epoch = mcpEpoch.current;
       const candidate = !endpointEdited.current && endpointFromMetroUrl(metroScriptUrl());
-      const verifySaved = () => connectMcp(connection.endpoint, connection.projectId, 2500, signal);
-      const verified =
-        candidate && candidate !== connection.endpoint
-          ? await connectMcp(candidate, connection.projectId, 2500, signal).catch(verifySaved)
-          : await verifySaved();
+      if (await followMetroProject(candidate, connection.projectId, signal)) {
+        return;
+      }
+      const verified = await reachConnection(connection, candidate, signal);
       if (epoch !== mcpEpoch.current || !alive.current) {
         return;
       }
@@ -1501,7 +1575,11 @@ function DevelopmentProvider({
                 accessibilityElementsHidden={expanded}
                 importantForAccessibility={expanded ? 'no-hide-descendants' : 'auto'}
                 pointerEvents={expanded ? 'none' : 'auto'}
-                style={[styles.menuIconLayer, menuMotion.iconStyle]}
+                style={[
+                  styles.menuIconLayer,
+                  { borderColor: buttonColors.border },
+                  menuMotion.iconStyle,
+                ]}
               >
                 <Pressable
                   accessibilityLabel={toolbarAccessibilityLabel}
@@ -1510,7 +1588,7 @@ function DevelopmentProvider({
                   style={styles.menuIconTouch}
                 >
                   <View pointerEvents="none" style={styles.menuGlyph}>
-                    <PenToolIcon color={primaryColor} size={24} />
+                    <PenToolIcon color={buttonColors.icon} size={24} />
                   </View>
                   {items.length > 0 && (
                     <View

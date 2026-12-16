@@ -38,6 +38,8 @@ export interface McpSnapshot {
 }
 
 export interface PersistedAnnotations {
+  /** False after the person disconnects, so a reload does not reconnect by itself. */
+  readonly autoConnect?: boolean;
   readonly connection: McpConnection | null;
   readonly cursor: number;
   readonly deviceKeys?: Readonly<Record<string, string>>;

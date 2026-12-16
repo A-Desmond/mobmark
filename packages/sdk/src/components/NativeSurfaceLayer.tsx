@@ -26,7 +26,8 @@ import {
 import { ModalContext } from '../provider/ModalContext.js';
 import { clampPoint, isBounds } from '../shared/geometry.js';
 import { defaultAnnotationSettings } from '../state/settings.js';
-import { primaryColor, styles } from '../theme/styles.js';
+import { floatingButtonColors } from '../theme/colors.js';
+import { styles } from '../theme/styles.js';
 import type { ComponentInfo, Point } from '../types/core.js';
 import type { NativeSurfaceLayerProps, NativeSurfaceProps } from '../types/provider.js';
 import { SelectionPreview } from './SelectionPreview.js';
@@ -51,6 +52,7 @@ function AnnotationNativeSurfaceLayer({
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const dark = useColorScheme() === 'dark';
+  const buttonColors = floatingButtonColors(dark);
   const menuMotion = useToolbarMotion(!!context?.expanded, 52, dark);
   const color = context?.color ?? defaultAnnotationSettings.color;
   const selectionSurface = useRef<React.ComponentRef<typeof View>>(null);
@@ -421,7 +423,11 @@ function AnnotationNativeSurfaceLayer({
                 accessibilityElementsHidden={context.expanded}
                 importantForAccessibility={context.expanded ? 'no-hide-descendants' : 'auto'}
                 pointerEvents={context.expanded ? 'none' : 'auto'}
-                style={[styles.menuIconLayer, menuMotion.iconStyle]}
+                style={[
+                  styles.menuIconLayer,
+                  { borderColor: buttonColors.border },
+                  menuMotion.iconStyle,
+                ]}
               >
                 <Pressable
                   accessibilityLabel={`${context.area ? 'Confirm selected area' : 'Start component inspection'}${context.count ? `, ${context.count} saved annotations` : ''}`}
@@ -430,7 +436,7 @@ function AnnotationNativeSurfaceLayer({
                   style={styles.menuIconTouch}
                 >
                   <View pointerEvents="none" style={styles.menuGlyph}>
-                    <PenToolIcon color={primaryColor} size={24} />
+                    <PenToolIcon color={buttonColors.icon} size={24} />
                   </View>
                   {context.count > 0 && (
                     <View

@@ -1,5 +1,12 @@
 # @mobmark/sdk
 
+## 0.2.0
+
+### Minor Changes
+
+- Restyle the floating button: the pen icon is white on the dark button in light mode and black on the white button in dark mode, with a slightly thicker border in a matching shade of grey instead of blue.
+- Reconnect to MCP after the app reloads. Without a persistence adapter, MobMark now remembers its MCP connection and session in the app's cache folder, and connects by itself to the server it finds through Metro, retrying until that server starts. Tapping Disconnect stops automatic connection until you connect again.
+
 ## 0.1.1
 
 ### Patch Changes
