@@ -1,6 +1,6 @@
 {
   "name": "@mobmark/mcp",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Local MCP server for MobMark mobile annotations",
   "license": "MIT",
   "author": {
@@ -23,7 +23,7 @@
     "LICENSE"
   ],
   "bin": {
-    "mobmark": "./src/cli.mjs"
+    "mobmark": "src/cli.mjs"
   },
   "publishConfig": {
     "access": "public"

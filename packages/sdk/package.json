@@ -1,6 +1,6 @@
 {
   "name": "@mobmark/sdk",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Development annotations for Expo and React Native apps",
   "license": "MIT",
   "author": {
