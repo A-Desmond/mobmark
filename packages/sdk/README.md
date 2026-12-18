@@ -2,6 +2,11 @@
 
 Give a coding agent feedback from the screen you are looking at. MobMark adds a floating annotation control to your Expo or React Native app while it runs in development. Select a component or draw an area, describe the change, and send the annotation to an agent by copying it as Markdown or through the optional MobMark MCP server.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/A-Desmond/mobmark/main/.github/assets/mobmark-demo.gif" alt="MobMark demo: in an Expo app, the Today title is selected and the note &quot;Make this title purple&quot; is sent. A coding agent watching MobMark picks it up, edits the code, and replies on the phone, and the title turns purple." width="900">
+</p>
+<p align="center"><a href="https://github.com/A-Desmond/mobmark/raw/main/.github/assets/mobmark-demo.mp4">Watch the full-quality video</a></p>
+
 ## MobMark packages
 
 | Package | What it does | Do you need it? |

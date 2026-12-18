@@ -1,5 +1,11 @@
 # @mobmark/sdk
 
+## 0.2.1
+
+### Patch Changes
+
+- Add a demo of MobMark with a coding agent to the README.
+
 ## 0.2.0
 
 ### Minor Changes

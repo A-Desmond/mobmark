@@ -2,6 +2,8 @@
 
 MobMark turns feedback from a running Expo or React Native app into context a coding agent can use. Select a component or draw over an area, describe the change on your device, and send the request to an agent through MCP.
 
+https://github.com/user-attachments/assets/7807f9fa-19d0-4533-b329-82411513da21
+
 ```text
 ┌───────────────────────┐              ┌───────────────────────┐
 │ Mobile app            │              │ Coding agent          │
