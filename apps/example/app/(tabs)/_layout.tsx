@@ -6,7 +6,7 @@ import type React from 'react';
 import type { ColorValue } from 'react-native';
 
 function iconColor(color: ColorValue): string {
-  return typeof color === 'string' ? color : '#8c90a1';
+  return typeof color === 'string' ? color : '#a1a1aa';
 }
 
 export default function TabLayout(): React.JSX.Element {
@@ -14,19 +14,19 @@ export default function TabLayout(): React.JSX.Element {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#5146d9',
-        tabBarInactiveTintColor: '#8c90a1',
+        tabBarActiveTintColor: '#6d28d9',
+        tabBarInactiveTintColor: '#a1a1aa',
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
         },
         tabBarStyle: {
           backgroundColor: '#fff',
-          borderTopColor: '#e9eaf1',
+          borderTopColor: '#eeedf3',
           paddingTop: 7,
         },
         sceneStyle: {
-          backgroundColor: '#f7f8fc',
+          backgroundColor: '#f7f6fb',
         },
       }}
     >

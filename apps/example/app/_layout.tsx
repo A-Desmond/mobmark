@@ -2,9 +2,13 @@ import type { AnnotationPersistence } from '@mobmark/sdk';
 import { MobmarkProvider } from '@mobmark/sdk/auto';
 import { Stack } from 'expo-router';
 import type React from 'react';
+import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TodoProvider } from '../todo-state';
+
+// A Reanimated dev warning from a dependency, not from this app or MobMark.
+LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 declare function require(id: string): { annotationStorage: AnnotationPersistence };
 

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f7f8fc' },
+  root: { flex: 1, backgroundColor: '#f7f6fb' },
   fixtureAppBar: {
     height: 56,
     flexDirection: 'row',
@@ -21,17 +21,18 @@ export const styles = StyleSheet.create({
   fixtureContent: { flex: 1 },
   todoPage: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 34,
+    paddingHorizontal: 22,
+    paddingTop: 20,
     paddingBottom: 36,
   },
-  eyebrow: {
-    color: '#7066dc',
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+  eyebrow: { color: '#71717a', fontSize: 14, fontWeight: '600' },
+  heroTitle: {
+    color: '#18181b',
+    fontSize: 36,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+    marginTop: 2,
   },
-  heroTitle: { color: '#202238', fontSize: 38, fontWeight: '800', marginTop: 8 },
   heroSubtitle: {
     color: '#777b8d',
     fontSize: 15,
@@ -44,28 +45,22 @@ export const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#fff',
     borderRadius: 18,
-    padding: 8,
+    padding: 7,
     paddingLeft: 18,
     borderWidth: 1,
-    borderColor: '#e8e9f1',
-    marginBottom: 34,
+    borderColor: '#ececf2',
+    marginBottom: 26,
   },
-  composerInput: { flex: 1, minHeight: 44, color: '#202238', fontSize: 16 },
+  composerInput: { flex: 1, minHeight: 44, color: '#18181b', fontSize: 16 },
   addButton: {
     width: 44,
     height: 44,
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#5d52e8',
+    backgroundColor: '#6d28d9',
   },
-  addButtonDisabled: { backgroundColor: '#c4c2e7' },
-  addButtonText: {
-    color: '#fff',
-    fontSize: 28,
-    lineHeight: 31,
-    fontWeight: '500',
-  },
+  addButtonDisabled: { backgroundColor: '#d6ccf4' },
   sectionLabel: {
     color: '#8b8fa1',
     fontSize: 12,
@@ -75,9 +70,9 @@ export const styles = StyleSheet.create({
   },
   todoList: {
     backgroundColor: '#fff',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#ebeaf2',
+    borderColor: '#ececf2',
     overflow: 'hidden',
   },
   todoRow: {
@@ -102,7 +97,7 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#5d52e8',
+    backgroundColor: '#6d28d9',
   },
   checkmark: { color: '#fff', fontSize: 15, fontWeight: '800' },
   todoTitle: { flex: 1, color: '#282a3e', fontSize: 15, fontWeight: '600' },
@@ -120,7 +115,7 @@ export const styles = StyleSheet.create({
     padding: 24,
   },
   emptySymbol: {
-    color: '#9189ec',
+    color: '#8b5cf6',
     fontSize: 38,
     fontWeight: '700',
     marginBottom: 10,
@@ -132,7 +127,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 5,
   },
-  labPage: { paddingHorizontal: 22, paddingTop: 34, paddingBottom: 40 },
+  labPage: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 },
   labIntro: {
     color: '#777b8d',
     fontSize: 15,

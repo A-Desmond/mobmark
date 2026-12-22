@@ -14,9 +14,22 @@ type TodoState = {
 };
 
 const initialTodos: Todo[] = [
-  { id: 'plan-day', title: 'Plan the day', completed: false },
-  { id: 'review-notes', title: 'Review project notes', completed: false },
-  { id: 'take-break', title: 'Take a short break', completed: true },
+  {
+    id: 'design-review',
+    title: 'Design review',
+    detail: '10:00 · with Jordan',
+    tag: 'work',
+    completed: false,
+  },
+  {
+    id: 'ship-release',
+    title: 'Ship the release',
+    detail: '14:30 · release notes',
+    tag: 'code',
+    completed: false,
+  },
+  { id: 'plan-week', title: 'Plan the week', detail: '17:00', tag: 'personal', completed: false },
+  { id: 'morning-walk', title: 'Morning walk', detail: '07:30', tag: 'personal', completed: true },
 ];
 
 const TodoContext = createContext<TodoState | null>(null);
@@ -42,6 +55,8 @@ export function TodoProvider({ children }: React.PropsWithChildren): React.JSX.E
           {
             id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
             title: trimmed,
+            detail: 'Added just now',
+            tag: 'personal',
             completed: false,
           },
           ...current,
