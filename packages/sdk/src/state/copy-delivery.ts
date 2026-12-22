@@ -16,6 +16,18 @@ export function pendingCopyDelivery(
   return pending;
 }
 
+/** True when the MCP server already has the latest revision of every annotation. */
+export function allDelivered(
+  annotations: readonly Identified[],
+  revisions: Readonly<Record<string, number>>,
+  remote: Readonly<Record<string, Delivered>>,
+): boolean {
+  return (
+    annotations.length > 0 &&
+    Object.keys(pendingCopyDelivery(annotations, revisions, remote)).length === 0
+  );
+}
+
 /** A stale acknowledgement must not complete a newer copied revision. */
 export function confirmCopyDelivery(
   pending: Readonly<Record<string, number>>,

@@ -4,6 +4,7 @@ import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import type { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { screenshotImageUri } from '../hooks/useScreenshotCrop.js';
 import { sourceLabel } from '../shared/source-label.js';
+import { allDelivered } from '../state/copy-delivery.js';
 import { darkSurfaces } from '../theme/colors.js';
 import { styles } from '../theme/styles.js';
 import type { Annotation } from '../types/core.js';
@@ -60,8 +61,15 @@ export function AnnotationList(props: Props) {
     items,
     copy,
     copyStatus,
+    remote,
+    revisions,
   } = props;
   const { statusColor, statusText } = copyPresentation(copyStatus, dark);
+  const { copyDisabled, copyLabel } = copyButtonState(
+    items.length,
+    !!connection && allDelivered(items, revisions, remote),
+    copyStatus,
+  );
   return (
     <View
       style={[
@@ -210,12 +218,13 @@ export function AnnotationList(props: Props) {
         <View style={styles.listFooterActions}>
           <Pressable
             accessibilityRole="button"
-            disabled={!items.length}
+            accessibilityState={{ disabled: copyDisabled }}
+            disabled={copyDisabled}
             onPress={() => copy(items)}
             style={[
               styles.bulkActionButton,
               styles.copyAllButton,
-              !items.length && styles.disabledButton,
+              copyDisabled && styles.disabledButton,
             ]}
           >
             <Text
@@ -226,7 +235,7 @@ export function AnnotationList(props: Props) {
                 },
               ]}
             >
-              {copyStatus === 'sent' ? 'Sent to MCP' : 'Copy all'}
+              {copyLabel}
             </Text>
           </Pressable>
           {!connection && (
@@ -273,6 +282,17 @@ export function AnnotationList(props: Props) {
   );
 }
 
+// Once the agent has every note there is nothing left to send, so the button rests until something changes.
+function copyButtonState(count: number, delivered: boolean, copyStatus: CopyStatus) {
+  const sending = copyStatus === 'sending' || copyStatus === 'retrying';
+  let copyLabel = 'Copy all';
+  if (delivered || copyStatus === 'sent') {
+    copyLabel = 'Sent to MCP';
+  } else if (sending) {
+    copyLabel = 'Sending…';
+  }
+  return { copyDisabled: count === 0 || delivered || sending, copyLabel };
+}
 function copyPresentation(copyStatus: CopyStatus, dark: boolean) {
   let statusColor = dark ? '#a6abb2' : '#6d7480';
   if (copyStatus === 'sent') {
